@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pobieranie YT</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <h1>Pobieranie YT</h1>
+      </div>
+      <p class="header-subtitle">Batch YouTube to MP3 downloader</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Upload Section -->
+    <section class="section upload-section" id="upload-section">
+      <h2 class="section-title">Upload CSV</h2>
+      <div class="drop-zone" id="drop-zone">
+        <div class="drop-zone-content">
+          <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <p class="drop-text">Drag &amp; drop your CSV file here</p>
+          <p class="drop-hint">or</p>
+          <label class="btn btn-secondary btn-file" for="file-input">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            Choose file
+          </label>
+          <input type="file" id="file-input" accept=".csv,.txt" hidden>
+        </div>
+      </div>
+      <p class="upload-info" id="file-info"></p>
+    </section>
+
+    <!-- Settings Bar -->
+    <section class="section settings-section" id="settings-section">
+      <div class="settings-row">
+        <!-- Format selector -->
+        <div class="setting-group">
+          <label class="setting-label" for="format-select">Format</label>
+          <div class="select-wrapper">
+            <select id="format-select" class="select-input">
+              <option value="128">MP3 128 kbps</option>
+              <option value="256" selected>MP3 256 kbps</option>
+              <option value="320">MP3 320 kbps</option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Speed limiter -->
+        <div class="setting-group setting-group-wide">
+          <label class="setting-label" for="speed-slider">
+            Speed limit: <span id="speed-value" class="setting-value">10</span>/min
+          </label>
+          <div class="slider-wrapper">
+            <span class="slider-min">1</span>
+            <input type="range" id="speed-slider" class="slider" min="1" max="10" value="10">
+            <span class="slider-max">10</span>
+          </div>
+        </div>
+
+        <!-- Folder picker -->
+        <div class="setting-group">
+          <label class="setting-label">Output folder</label>
+          <button class="btn btn-outline" id="folder-picker-btn">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Choose folder
+          </button>
+          <p class="folder-path" id="folder-path"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress Section -->
+    <section class="section progress-section" id="progress-section">
+      <div class="progress-header">
+        <span class="progress-label" id="progress-label">Ready</span>
+        <span class="progress-stats" id="progress-stats">0 / 0</span>
+      </div>
+      <div class="progress-bar-track" id="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%"></div>
+      </div>
+      <div class="progress-footer">
+        <span class="progress-eta" id="progress-eta"></span>
+        <span class="progress-percent" id="progress-percent">0%</span>
+      </div>
+    </section>
+
+    <!-- Control Panel -->
+    <section class="section controls-section" id="controls-section">
+      <div class="controls-row">
+        <button class="btn btn-primary" id="btn-start" disabled>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Start
+        </button>
+        <button class="btn btn-secondary" id="btn-pause" disabled>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          Pause
+        </button>
+        <button class="btn btn-secondary" id="btn-skip" disabled>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+            <line x1="19" y1="5" x2="19" y2="19"></line>
+          </svg>
+          Skip
+        </button>
+        <button class="btn btn-warning" id="btn-retry" disabled>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Retry Failed
+        </button>
+        <button class="btn btn-danger" id="btn-cancel" disabled>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+          Cancel All
+        </button>
+      </div>
+    </section>
+
+    <!-- Queue Table -->
+    <section class="section queue-section" id="queue-section">
+      <div class="section-header">
+        <h2 class="section-title">Download Queue</h2>
+        <span class="queue-count" id="queue-count">0 items</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="queue-table" id="queue-table">
+          <thead>
+            <tr>
+              <th class="col-num">#</th>
+              <th class="col-link">Link</th>
+              <th class="col-title">Title</th>
+              <th class="col-status">Status</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="queue-tbody">
+            <!-- Placeholder rows for visual design -->
+            <tr>
+              <td class="col-num">1</td>
+              <td class="col-link"><span class="link-text">youtube.com/watch?v=dQw4w9WgXcQ</span></td>
+              <td class="col-title">Rick Astley - Never Gonna Give You Up</td>
+              <td class="col-status"><span class="badge badge-done">Done</span></td>
+              <td class="col-actions">
+                <button class="btn-icon-only btn-table" title="Retry">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                </button>
+                <button class="btn-icon-only btn-table" title="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td class="col-num">2</td>
+              <td class="col-link"><span class="link-text">youtube.com/watch?v=9bZkp7q19f0</span></td>
+              <td class="col-title">PSY - GANGNAM STYLE</td>
+              <td class="col-status"><span class="badge badge-downloading">Downloading...</span></td>
+              <td class="col-actions">
+                <button class="btn-icon-only btn-table" title="Skip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+                </button>
+                <button class="btn-icon-only btn-table" title="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td class="col-num">3</td>
+              <td class="col-link"><span class="link-text">youtube.com/watch?v=kJQP7kiw5Fk</span></td>
+              <td class="col-title">Luis Fonsi - Despacito</td>
+              <td class="col-status"><span class="badge badge-pending">Pending</span></td>
+              <td class="col-actions">
+                <button class="btn-icon-only btn-table" title="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td class="col-num">4</td>
+              <td class="col-link"><span class="link-text">youtube.com/watch?v=RgKAFK5djSk</span></td>
+              <td class="col-title">Wiz Khalifa - See You Again</td>
+              <td class="col-status"><span class="badge badge-error">Error</span></td>
+              <td class="col-actions">
+                <button class="btn-icon-only btn-table" title="Retry">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                </button>
+                <button class="btn-icon-only btn-table" title="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td class="col-num">5</td>
+              <td class="col-link"><span class="link-text">youtube.com/watch?v=OPf0YbXqDm0</span></td>
+              <td class="col-title">Mark Ronson - Uptown Funk</td>
+              <td class="col-status"><span class="badge badge-skipped">Skipped</span></td>
+              <td class="col-actions">
+                <button class="btn-icon-only btn-table" title="Retry">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                </button>
+                <button class="btn-icon-only btn-table" title="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td class="col-num">6</td>
+              <td class="col-link"><span class="link-text">youtube.com/watch?v=JGwWNGJdvx8</span></td>
+              <td class="col-title">Ed Sheeran - Shape of You</td>
+              <td class="col-status"><span class="badge badge-duplicate">Duplicate</span></td>
+              <td class="col-actions">
+                <button class="btn-icon-only btn-table" title="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Empty state (shown when no items in queue) -->
+      <div class="empty-state" id="empty-state" style="display: none;">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <p class="empty-text">No items in queue</p>
+        <p class="empty-hint">Upload a CSV file with YouTube links to get started</p>
+      </div>
+    </section>
+
+    <!-- Info Banner -->
+    <section class="info-banner" id="info-banner">
+      <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <p>Folder picker works in <strong>Chrome</strong> and <strong>Edge</strong> only. In other browsers, files will download to your default Downloads folder.</p>
+    </section>
+
+    <!-- Keyboard shortcuts hint -->
+    <section class="shortcuts-hint" id="shortcuts-hint">
+      <span class="shortcut-item"><kbd>Space</kbd> Pause/Resume</span>
+      <span class="shortcut-item"><kbd>S</kbd> Skip</span>
+      <span class="shortcut-item"><kbd>R</kbd> Retry Failed</span>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Pobieranie YT &mdash; client-side, zero backend. Powered by <a href="https://github.com/imputnet/cobalt" target="_blank" rel="noopener">cobalt.tools</a></p>
+  </footer>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <div id="turnstile-container" style="position:fixed;bottom:0;right:0;z-index:-1;opacity:0;pointer-events:none;"></div>
+  <script src="app.js"></script>
+</body>
+</html>
